@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "int4kit"
+version = "0.0.1"
+description = "INT4 (W4A16) LLM inference kernels in Triton for NVIDIA and AMD GPUs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "torch>=2.3",
+    "numpy",
+]
+
+[project.optional-dependencies]
+# Triton ships with torch on Linux; it has no official Windows wheels.
+gpu = ["triton>=3.0; platform_system == 'Linux'"]
+model = ["transformers>=4.44", "accelerate", "safetensors", "datasets"]
+serve = ["fastapi", "uvicorn[standard]", "pydantic>=2"]
+bench = ["matplotlib", "pandas"]
+dev = ["pytest", "pytest-xdist", "ruff"]
+all = ["int4kit[gpu,model,serve,bench,dev]"]
+
+[project.scripts]
+int4kit = "int4kit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["int4kit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: needs a CUDA or ROCm GPU (skipped otherwise)",
+    "slow: long-running test",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

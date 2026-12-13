@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Models and large artifacts
+*.safetensors
+*.bin
+*.gguf
+models/
+model-int4/
+
+# Benchmark outputs (keep the folder)
+bench/results/*
+!bench/results/.gitkeep
+
+# ESP-IDF
+esp32/build/
+esp32/sdkconfig
+esp32/sdkconfig.old

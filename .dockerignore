@@ -1,0 +1,7 @@
+.git
+.venv
+**/__pycache__
+bench/results
+esp32/build
+*.safetensors
+*.gguf
