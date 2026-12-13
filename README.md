@@ -36,9 +36,9 @@ python -m bench.bench_kernels --model Qwen2.5-0.5B   # CSV + charts + table in b
 python -m bench.shapes                               # Linear shapes per model
 ```
 
-No local GPU? Run [notebooks/kaggle_phase1.ipynb](notebooks/kaggle_phase1.ipynb) on Kaggle �
+No local GPU? Run [notebooks/kaggle_phase1.ipynb](notebooks/kaggle_phase1.ipynb) on Kaggle —
 see [docs/kaggle.md](docs/kaggle.md).
 
 ## Results
 
-_TBD — see docs/results.md_
+_TBD â€” see docs/results.md_
