@@ -1,7 +1,7 @@
 # int4kit
 
 INT4 (W4A16) LLM inference kernels in Triton, for NVIDIA (CUDA) and AMD (ROCm) GPUs.
-See [ROADMAP.md](ROADMAP.md) for the plan.
+Status: Phase 1 (baselines and benchmark harness).
 
 ## Layout
 
@@ -28,6 +28,16 @@ pytest
 
 Triton has no official Windows wheels: develop kernels on Linux, WSL2, Colab or Kaggle.
 On a machine without a GPU, set `TRITON_INTERPRET=1` to run kernel tests on CPU.
+
+## Benchmarks (Phase 1)
+
+```bash
+python -m bench.bench_kernels --model Qwen2.5-0.5B   # CSV + charts + table in bench/results/<gpu>/
+python -m bench.shapes                               # Linear shapes per model
+```
+
+No local GPU? Run [notebooks/kaggle_phase1.ipynb](notebooks/kaggle_phase1.ipynb) on Kaggle —
+see [docs/kaggle.md](docs/kaggle.md).
 
 ## Results
 

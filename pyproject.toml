@@ -19,7 +19,7 @@ dependencies = [
 gpu = ["triton>=3.0; platform_system == 'Linux'"]
 model = ["transformers>=4.44", "accelerate", "safetensors", "datasets"]
 serve = ["fastapi", "uvicorn[standard]", "pydantic>=2"]
-bench = ["matplotlib", "pandas"]
+bench = ["matplotlib", "pandas", "tabulate"]
 dev = ["pytest", "pytest-xdist", "ruff"]
 all = ["int4kit[gpu,model,serve,bench,dev]"]
 
@@ -39,6 +39,7 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
