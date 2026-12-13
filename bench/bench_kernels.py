@@ -93,6 +93,27 @@ def compiled_dequantize():
     return _compiled_dequantize
 
 
+def check_no_host_sync(fn, device: torch.device, label: str) -> bool:
+    """Call ``fn`` once with CUDA sync debugging on; warn if it blocks on the GPU.
+
+    A hidden sync (e.g. copying a CPU tensor to the GPU every call) makes the timed
+    window include CPU overhead, so the number no longer measures the GPU work.
+    """
+    if device.type != "cuda":
+        return True
+    torch.cuda.synchronize(device)
+    torch.cuda.set_sync_debug_mode("error")
+    try:
+        fn()
+        return True
+    except RuntimeError as e:
+        print(f"WARNING: {label} synchronizes with the host; its timings include CPU "
+              f"overhead. ({str(e).splitlines()[0]})")
+        return False
+    finally:
+        torch.cuda.set_sync_debug_mode("default")
+
+
 def bytes_moved(method: str, m: int, n: int, k: int, group_size: int) -> int:
     act = 2 * (m * k + m * n)  # FP16 x in, y out
     if method == "fp16":
@@ -157,6 +178,8 @@ def run(
                 )
 
             for method, fn in methods.items():
+                if m == batch_sizes[0]:
+                    check_no_host_sync(lambda fn=fn, x=x: fn(x), device, f"{layer} {method}")
                 ts = time_fn(lambda fn=fn, x=x: fn(x), device, warmup, iters, flush)
                 med = statistics.median(ts)
                 nbytes = bytes_moved(method, m, n, k, group_size)

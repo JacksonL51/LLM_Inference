@@ -19,7 +19,14 @@ GROUP_SIZE = 128
 BITS = 4
 PACK = 32 // BITS  # values per int32
 
-_SHIFTS = torch.arange(0, 32, BITS, dtype=torch.int32)  # [0, 4, ..., 28]
+
+def _shifts(device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+    """[0, 4, ..., 28], created on ``device``.
+
+    Built in place rather than copied from a CPU constant: a host-to-device copy on
+    every call would force a sync and put CPU overhead into the timings.
+    """
+    return torch.arange(0, 32, BITS, device=device, dtype=dtype)
 
 
 def quantize(weight: torch.Tensor, group_size: int = GROUP_SIZE):
@@ -51,7 +58,7 @@ def pack(q: torch.Tensor) -> torch.Tensor:
     if k % PACK:
         raise ValueError(f"K={k} is not divisible by {PACK}")
     q = q.to(torch.int64).reshape(n, k // PACK, PACK)
-    words = (q << _SHIFTS.to(q.device, torch.int64)).sum(dim=-1)
+    words = (q << _shifts(q.device, torch.int64)).sum(dim=-1)
     words = torch.where(words >= 2**31, words - 2**32, words)  # wrap to signed int32
     return words.to(torch.int32)
 
@@ -59,8 +66,7 @@ def pack(q: torch.Tensor) -> torch.Tensor:
 def unpack(packed: torch.Tensor) -> torch.Tensor:
     """Inverse of :func:`pack`: int32 [N, K // 8] -> uint8 [N, K]."""
     n, kw = packed.shape
-    shifts = _SHIFTS.to(packed.device)
-    q = (packed.unsqueeze(-1) >> shifts) & 0xF
+    q = (packed.unsqueeze(-1) >> _shifts(packed.device, torch.int32)) & 0xF
     return q.reshape(n, kw * PACK).to(torch.uint8)
 
 
