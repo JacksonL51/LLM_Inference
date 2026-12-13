@@ -21,6 +21,7 @@ import pandas as pd  # noqa: E402
 LABELS = {
     "fp16": "A: FP16 matmul",
     "unpack_fp16": "B: unpack INT4 + FP16 matmul",
+    "unpack_fp16_compiled": "B': compiled unpack + FP16 matmul",
 }
 
 
@@ -64,6 +65,8 @@ def table(df: pd.DataFrame) -> str:
     )
     if {"fp16", "unpack_fp16"} <= set(t.columns):
         t["B / A"] = t["unpack_fp16"] / t["fp16"]
+    if {"fp16", "unpack_fp16_compiled"} <= set(t.columns):
+        t["B' / A"] = t["unpack_fp16_compiled"] / t["fp16"]
     t = t.rename(columns={m: f"{LABELS.get(m, m)} (us)" for m in LABELS})
     return t.round(2).reset_index().to_markdown(index=False)
 
